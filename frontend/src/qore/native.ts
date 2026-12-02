@@ -154,7 +154,7 @@ function ethNativeTx(
   };
 }
 
-async function connect(
+export async function connect(
   signer: NativeSigner,
   evmAddress: Address,
   pqcKeypair?: PqcKeypair,
