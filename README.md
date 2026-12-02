@@ -1,5 +1,4 @@
 # Umbra on QoreChain
-
 Private, fixed-denomination fBTC pool on QoreChain with zero-knowledge membership proofs, post-quantum (ML-DSA-87) authorization, optional ERC-4626 yield, and an fBTC ⇄ fETH hash-time-locked swap.
 
 > ⚠️ **Unaudited. Testnet / hackathon use only.** Do not use real funds or mainnet keys.
