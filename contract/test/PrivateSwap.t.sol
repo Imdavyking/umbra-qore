@@ -310,13 +310,15 @@ contract PrivateSwapTest is Test {
     }
 
     // -------------------------------------------------------
-    // Price maths (mock feed: BTC $100k, FETH $0.40, 8 decimals each)
+    // Price maths (mock feed: BTC $100k, FETH $4,000, 8 decimals each)
     // -------------------------------------------------------
 
+
     function test_rate_math() public view {
-        assertEq(swap.getBtcFETHRate(), 250_000e18, "1 BTC = 250,000 FETH");
-        assertEq(swap.getQuotedFETHAmount(), 2.5e18, "1000 sat = 2.5 FETH");
-        assertEq(swap.previewBtcForFusd(100_000e6), 1e8, "$100k fUSD buys 1 BTC");
+        assertEq(swap.getBtcFETHRate(), 25e18, "1 BTC = 25 FETH");
+        assertEq(swap.getQuotedFETHAmount(), 0.00025e18, "1000 sat = 0.00025 FETH");
+        assertEq(swap.previewBtcForFusd(100_000e6), 1e8);
+
         (uint256 p, uint8 d) = swap.getBtcUsdPrice();
         assertEq(p, 100_000e8);
         assertEq(d, 8);
@@ -333,14 +335,14 @@ contract PrivateSwapTest is Test {
 
         PrivateSwap.FbtcOrder memory o = swap.getFbtcOrder(orderId);
         assertEq(o.fbtcSeller, alice);
-        assertEq(o.quotedFETHAmount, 2.5e18);
+        assertEq(o.quotedFETHAmount, 0.00025e18);
         assertEq(o.fbtcAmount, 1_000);
 
         vm.prank(bob);
         swap.fillFbtcOrder(orderId, uint64(block.timestamp) + 2 hours);
         bytes32 sid = swap.FETHOrderIdFor(orderId);
-        assertEq(FETH.balanceOf(address(swap)), 2.5e18);
-        assertEq(swap.totalFETHLocked(), 2.5e18);
+        assertEq(FETH.balanceOf(address(swap)), 0.00025e18);
+        assertEq(swap.totalFETHLocked(), 0.00025e18);
         assertEq(swap.getFETHOrder(sid).FETHSeller, bob);
 
         // Bob cannot take the fBTC before the secret is public
@@ -359,7 +361,7 @@ contract PrivateSwapTest is Test {
         // Alice claims FETH, revealing the secret
         vm.prank(aliceDest);
         swap.withdrawFETH(sid, SECRET);
-        assertEq(FETH.balanceOf(aliceDest), 2.5e18);
+        assertEq(FETH.balanceOf(aliceDest), 0.00025e18);
         assertEq(swap.totalFETHLocked(), 0);
         assertEq(swap.getFbtcOrder(orderId).secret, SECRET);
         assertTrue(swap.getFbtcOrder(orderId).swapInitiated);
@@ -404,8 +406,8 @@ contract PrivateSwapTest is Test {
         vm.expectRevert(PrivateSwap.SlippageOutOfRange.selector);
         swap.postFbtcOrder(PROOF, root, nh, aliceDest, hl, ts + 4 hours, 1_001, sigHigh);
 
-        // FETH amount below the 1 FETH minimum
-        feed.setPrice("BTC/USD", 10_000e8, 8); // 1000 sat = $0.10 = 0.25 FETH
+        // FETH amount below the 0.0001 FETH minimum
+        feed.setPrice("BTC/USD", 10_000e8, 8); // 1000 sat = $0.10 = 0.000025 FETH
         bytes memory sigOk = _orderSig(aliceDest, address(this), nh, aliceDest, hl, ts + 4 hours, 100);
         vm.expectRevert(PrivateSwap.FETHAmountTooLow.selector);
         swap.postFbtcOrder(PROOF, root, nh, aliceDest, hl, ts + 4 hours, 100, sigOk);
@@ -452,7 +454,7 @@ contract PrivateSwapTest is Test {
         feed.setPrice("BTC/USD", 99_500e8, 8);
         vm.prank(bob);
         swap.fillFbtcOrder(orderId, bobExp);
-        assertEq(swap.getFETHOrder(swap.FETHOrderIdFor(orderId)).FETHAmount, 2.4875e18);
+        assertEq(swap.getFETHOrder(swap.FETHOrderIdFor(orderId)).FETHAmount, 0.00024875e18);
 
         vm.prank(bob2);
         vm.expectRevert(PrivateSwap.OrderAlreadyFilled.selector);

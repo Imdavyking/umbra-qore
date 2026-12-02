@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
-import { getNetwork, type NetworkConfig, type NetworkName } from "@qorechain/sdk";
+import {
+  getNetwork,
+  type NetworkConfig,
+  type NetworkName,
+} from "@qorechain/sdk";
 import { qorechain, qorechainTestnet } from "@qorechain/evm";
 import { defineChain, type Address, type Chain } from "viem";
 
@@ -15,7 +19,9 @@ const baseChain = NETWORK_NAME === "mainnet" ? qorechain : qorechainTestnet;
 export const NETWORK: NetworkConfig = {
   ...preset,
   explorerUrl:
-    env.VITE_EXPLORER || baseChain.blockExplorers?.default.url || preset.explorerUrl,
+    env.VITE_EXPLORER ||
+    baseChain.blockExplorers?.default.url ||
+    preset.explorerUrl,
   endpoints: {
     ...preset.endpoints,
     evmRpc: env.VITE_EVM_RPC || preset.endpoints.evmRpc,
@@ -33,7 +39,7 @@ export const EVM_CHAIN_ID = CHAIN.id;
 export const COSMOS_CHAIN_ID = NETWORK.chainId;
 
 export const CONTRACT_ADDRESS = (env.VITE_CONTRACT_ADDRESS ||
-  "0xe9185AC0350500eD08D5Aab6fe00fF318667B5d3") as Address;
+  "0x4963D31CE653fF77D665dA373645688eFEB6d440") as Address;
 export const BACKEND_URL: string = env.VITE_BACKEND_URL ?? "";
 export const DEPLOY_BLOCK = BigInt(env.VITE_DEPLOY_BLOCK || "0");
 export const PROOF_FLAVOUR: "zk" | "plain" =

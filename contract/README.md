@@ -8,12 +8,12 @@ Umbra is a Solidity port of [Imdavyking/umbra_swap](https://github.com/Imdavykin
 
 ## How it works
 
-| Flow | What happens |
-| --- | --- |
-| **Deposit** | Locks 1,000 sat of fBTC and inserts `commitment = Poseidon2(nullifier, secret)` into a depth-10 Poseidon2 Merkle tree. |
+| Flow            | What happens                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Deposit**     | Locks 1,000 sat of fBTC and inserts `commitment = Poseidon2(nullifier, secret)` into a depth-10 Poseidon2 Merkle tree.                                                                                       |
 | **ZK withdraw** | Submits an UltraHonk (Noir / Barretenberg) proof of membership. Public inputs: `root`, `nullifierHash`, `Poseidon2(recipient)`. The recipient is bound to the proof, so a mempool copy can't redirect funds. |
-| **Yield** | `startEarning` consumes a note and parks the fBTC in an ERC-4626 vault; `stopEarning` returns principal + yield to the locked-in recipient. |
-| **Swap (HTLC)** | `postFbtcOrder` → `fillFbtcOrder` → `withdrawFETH` → `withdrawFbtc` swaps fBTC for fETH at an oracle-quoted rate. Refunds via `refundFbtc` / `refundFETH` after expiry. |
+| **Yield**       | `startEarning` consumes a note and parks the fBTC in an ERC-4626 vault; `stopEarning` returns principal + yield to the locked-in recipient.                                                                  |
+| **Swap (HTLC)** | `postFbtcOrder` → `fillFbtcOrder` → `withdrawFETH` → `withdrawFbtc` swaps fBTC for fETH at an oracle-quoted rate. Refunds via `refundFbtc` / `refundFETH` after expiry.                                      |
 
 ### Post-quantum layer
 
@@ -23,20 +23,20 @@ QoreChain's `pqcVerify` precompile is used to require an **ML-DSA-87** signature
 - `postFbtcOrder` (signed over every order parameter, which stops mempool order hijacking)
 - every admin function (owner signature with a one-shot nonce, on top of `onlyOwner`)
 
-The signed digests come from the contract's own `*Digest` views. The UltraHonk/BN254 membership proof itself is **not** post-quantum; the PQC layer protects *who is authorised*.
+The signed digests come from the contract's own `*Digest` views. The UltraHonk/BN254 membership proof itself is **not** post-quantum; the PQC layer protects _who is authorised_.
 
 ## Testnet deployment
 
-| Item | Value |
-| --- | --- |
-| Cosmos chain ID | `qorechain-diana` |
-| EVM chain ID | `9800` |
-| PrivateSwap | `0xe9185AC0350500eD08D5Aab6fe00fF318667B5d3` |
-| UltraHonk verifier | `0x895849a82bc4291e2049208B87e08beA2b01D1b6` |
-| fBTC (8 decimals) | `0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A` |
-| fETH (18 decimals) | `0x02292293c13880a26242690eb70a0e42B8E91c28` |
-| fUSD (6 decimals) | `0x97143B771D34ddb9130b807b135Ae675A5a963CA` |
-| PQC Verify precompile | `0x0000000000000000000000000000000000000a01` |
+| Item                        | Value                                        |
+| --------------------------- | -------------------------------------------- |
+| Cosmos chain ID             | `qorechain-diana`                            |
+| EVM chain ID                | `9800`                                       |
+| PrivateSwap                 | `0x4963D31CE653fF77D665dA373645688eFEB6d440` |
+| UltraHonk verifier          | `0x895849a82bc4291e2049208B87e08beA2b01D1b6` |
+| fBTC (8 decimals)           | `0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A` |
+| fETH (18 decimals)          | `0x02292293c13880a26242690eb70a0e42B8E91c28` |
+| fUSD (6 decimals)           | `0x97143B771D34ddb9130b807b135Ae675A5a963CA` |
+| PQC Verify precompile       | `0x0000000000000000000000000000000000000a01` |
 | PQC key registry precompile | `0x0000000000000000000000000000000000000a02` |
 
 Mainnet is `qorechain-vladi` (EVM `9801`); set `VITE_QORE_NETWORK=mainnet` to target it.
@@ -83,15 +83,15 @@ yarn dev
 
 ### Frontend environment
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_CONTRACT_ADDRESS` | Deployed PrivateSwap address. |
-| `VITE_QORE_NETWORK` | `testnet` (`qorechain-diana`, EVM 9800) or `mainnet` (`qorechain-vladi`, EVM 9801). |
-| `VITE_EVM_RPC`, `VITE_REST`, `VITE_COSMOS_RPC`, `VITE_EXPLORER` | Optional endpoint overrides; defaults come from `@qorechain/sdk` presets. |
-| `VITE_DEPLOY_BLOCK` | Block the contract was deployed at; event scans start here (`0` = genesis). |
-| `VITE_BACKEND_URL` | Optional backend that pins encrypted notes to IPFS. |
-| `VITE_STORACHA_GATEWAY` | Optional IPFS gateway used to fetch note backups (default `https://storacha.link`). |
-| `VITE_PROOF_FLAVOUR` | `zk` (keccakZK) or `plain` (keccak). **Must match the deployed Barretenberg verifier.** `make gen-verifier` generates the non-zk keccak flavour, so use `plain` if you regenerate and redeploy it. |
+| Variable                                                        | Purpose                                                                                                                                                                                            |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_CONTRACT_ADDRESS`                                         | Deployed PrivateSwap address.                                                                                                                                                                      |
+| `VITE_QORE_NETWORK`                                             | `testnet` (`qorechain-diana`, EVM 9800) or `mainnet` (`qorechain-vladi`, EVM 9801).                                                                                                                |
+| `VITE_EVM_RPC`, `VITE_REST`, `VITE_COSMOS_RPC`, `VITE_EXPLORER` | Optional endpoint overrides; defaults come from `@qorechain/sdk` presets.                                                                                                                          |
+| `VITE_DEPLOY_BLOCK`                                             | Block the contract was deployed at; event scans start here (`0` = genesis).                                                                                                                        |
+| `VITE_BACKEND_URL`                                              | Optional backend that pins encrypted notes to IPFS.                                                                                                                                                |
+| `VITE_STORACHA_GATEWAY`                                         | Optional IPFS gateway used to fetch note backups (default `https://storacha.link`).                                                                                                                |
+| `VITE_PROOF_FLAVOUR`                                            | `zk` (keccakZK) or `plain` (keccak). **Must match the deployed Barretenberg verifier.** `make gen-verifier` generates the non-zk keccak flavour, so use `plain` if you regenerate and redeploy it. |
 
 ## Using a wallet on QoreChain testnet
 

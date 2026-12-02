@@ -31,7 +31,7 @@ The signed digests come from the contract's own `*Digest` views. The UltraHonk/B
 | --------------------------- | -------------------------------------------- |
 | Cosmos chain ID             | `qorechain-diana`                            |
 | EVM chain ID                | `9800`                                       |
-| PrivateSwap                 | `0xe9185AC0350500eD08D5Aab6fe00fF318667B5d3` |
+| PrivateSwap                 | `0x4963D31CE653fF77D665dA373645688eFEB6d440` |
 | UltraHonk verifier          | `0x895849a82bc4291e2049208B87e08beA2b01D1b6` |
 | fBTC (8 decimals)           | `0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A` |
 | fETH (18 decimals)          | `0x02292293c13880a26242690eb70a0e42B8E91c28` |
@@ -99,6 +99,8 @@ You can use the **QoreX wallet** on the QoreChain testnet (network ID `qorechain
 
 - **Mobile app:** open **Settings** and toggle on **Use testnet (developers)**.
 - **Browser extension:** tap the version number at the bottom of the popup **seven times** to reveal **Developer mode**, then select **Switch to testnet (diana)**.
+
+> **Wallet requirement for the EVM lane:** only accounts added with **"Add an Ethereum account (coin 60)"** can send transactions on the EVM lane. A standard Cosmos-style account (coin type 118) cannot sign for its EVM address, even if it shows a `0x…` address. If EVM transactions fail to send from a wallet that otherwise looks correct, check the account's coin type first.
 
 ## Using the app
 
@@ -212,8 +214,3 @@ make frontend-preview
 ## License
 
 MIT (see `contract/LICENSE`).
-
-
-<!-- A likely cause on the wallet side (add to readme)
-
-Per the QoreX docs, only accounts added with "Add an Ethereum account (coin 60)" can send on the EVM lane. A standard Cosmos-style account (coin type 118) can't sign for its EVM address, even if it shows a 0x… address. -->

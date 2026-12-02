@@ -98,7 +98,8 @@ contract PrivateSwap is IncrementalMerkleTree, Ownable, ReentrancyGuard, PqAuth 
     uint256 public constant MAX_SLIPPAGE_BPS = 1_000;
     uint256 public constant BPS_DENOMINATOR = 10_000;
 
-    uint256 public constant MIN_FETH_AMOUNT = 1e18;
+    /// @dev 0.0001 FETH. One lot is only 1,000 sat (~$1), so a 1 FETH floor would reject every order at FETH = $4k.
+    uint256 public constant MIN_FETH_AMOUNT = 1e14;
 
     // -------------------------------------------------------
     // Errors

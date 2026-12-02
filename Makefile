@@ -4,7 +4,7 @@
 	start stop indexer-start indexer-stop logs run-indexer
 
 # Deployed PrivateSwap on QoreChain testnet (EVM 9800)
-CONTRACT_ADDRESS ?= 0xe9185AC0350500eD08D5Aab6fe00fF318667B5d3
+CONTRACT_ADDRESS ?= 0x4963D31CE653fF77D665dA373645688eFEB6d440
 
 # ── Toolchain ────────────────────────────────────────────────────────────────
 # Installers add their bin dir to ~/.bashrc, which the current shell has not read yet,
