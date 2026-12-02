@@ -5,8 +5,8 @@
  * account has a registered PQC key. Registering again replaces the key.
  */
 import {
-  buildRegisterKemKeyMessage,
   describeKemRegistryError,
+  MSG_REGISTER_KEM_KEY_TYPE_URL,
   validateMlkemPublicKey,
 } from "@qorechain/qoreseal";
 import type { PqcKeypair } from "@qorechain/sdk";
@@ -54,10 +54,22 @@ export async function registerKemKey(
 
   // Same derivation as note backups: one wallet signature -> deterministic seal keys.
   const keys = await sealKeys(wallet, evmAddress);
-  const msg = buildRegisterKemKeyMessage({
-    sender,
-    mlkemPublicKey: mlkemPublicKeyOf(keys),
-  });
+  const publicKey = mlkemPublicKeyOf(keys);
+  // buildRegisterKemKeyMessage() returns an already protobuf-encoded Any ({ typeUrl, value: bytes }).
+  // The SDK's tx client encodes messages itself from { typeUrl, value: <object> }, so feeding it
+  // pre-encoded bytes made it read an empty `sender` ("empty address string is not allowed").
+  // Pass the plain message object instead (MsgRegisterKEMKey { sender, algorithm_id: 2, public_key }).
+  const msg = {
+    typeUrl: MSG_REGISTER_KEM_KEY_TYPE_URL,
+    value: {
+      sender,
+      algorithmId: 2,
+      publicKey,
+      // snake_case twins in case the registry's type reads the raw proto names
+      algorithm_id: 2,
+      public_key: publicKey,
+    },
+  };
 
   const { tx } = await connect(signer, evmAddress, pqcKeypair); // hybrid-signed
   try {
