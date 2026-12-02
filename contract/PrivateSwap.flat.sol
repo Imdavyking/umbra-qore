@@ -1405,11 +1405,11 @@ library SafeERC20 {
 /// @title PrivateSwap (Umbra)
 /// @notice Solidity port of the Cairo `PrivateSwap` contract.
 ///         - Fixed-denomination private pool: deposit a commitment, withdraw with a ZK proof.
-///         - Optional yield: park a note's funds in an ERC-4626 vault (Vesu vToken on Starknet).
+///         - Optional yield: park a note's funds in an ERC-4626 vault (vToken).
 ///         - HTLC swap: fBTC (from the private pool) <-> FETH at an oracle-quoted rate.
 ///
 /// Differences from the Cairo version (all marked `PORT:` below):
-///   * hashlock = sha256(secret) instead of Starknet Pedersen (no Pedersen on the EVM)
+///   * hashlock = sha256(secret) instead of Pedersen (no Pedersen on the EVM)
 ///   * Pragma / Chainlink replaced by a single `IPriceFeed` (use `MockPriceFeed` for testing)
 ///   * the ZK verifier takes `(proof, publicInputs)` — Barretenberg's Solidity verifier ABI
 ///   * FETH order ids are derived from the fBTC order id (the Cairo version derived them from the
@@ -1540,7 +1540,7 @@ contract PrivateSwap is IncrementalMerkleTree, Ownable, ReentrancyGuard, PqAuth 
 
     IERC20 public fbtc;
     IERC20 public fusd;
-    /// @notice ERC-4626 vault used for yield (Vesu vToken on Starknet). May be unset (zero).
+    /// @notice ERC-4626 vault used for yield (vToken). May be unset (zero).
     IERC4626 public vToken;
     IPriceFeed public priceFeed;
 
@@ -2101,7 +2101,7 @@ contract PrivateSwap is IncrementalMerkleTree, Ownable, ReentrancyGuard, PqAuth 
         if (updatedAt + MAX_ORACLE_AGE_SECS < block.timestamp) revert StalePrice();
     }
 
-    /// @dev PORT: sha256 replaces Starknet's Pedersen hash.
+    /// @dev PORT: sha256 replaces Pedersen hash.
     function _hashSecret(bytes32 secret) private pure returns (bytes32) {
         return sha256(abi.encodePacked(secret));
     }
