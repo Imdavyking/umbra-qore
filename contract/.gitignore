@@ -1,0 +1,25 @@
+# Foundry
+out/
+cache/
+broadcast/
+!broadcast/.gitkeep
+docs/
+
+# Dependencies (installed with `forge install`)
+# lib/ is tracked as git submodules — see .gitmodules
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Coverage / gas
+lcov.info
+coverage/
+.gas-snapshot
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
