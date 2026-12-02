@@ -212,3 +212,8 @@ make frontend-preview
 ## License
 
 MIT (see `contract/LICENSE`).
+
+
+<!-- A likely cause on the wallet side (add to readme)
+
+Per the QoreX docs, only accounts added with "Add an Ethereum account (coin 60)" can send on the EVM lane. A standard Cosmos-style account (coin type 118) can't sign for its EVM address, even if it shows a 0x… address. -->
