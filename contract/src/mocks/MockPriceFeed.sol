@@ -8,7 +8,7 @@ import {IPriceFeed} from "../interfaces/IPriceFeed.sol";
 /// @notice Owner-settable price feed for tests and demos. Always reports `block.timestamp` as the
 ///         update time, so prices never go stale. Defaults (8 decimals):
 ///           BTC/USD  = $100,000
-///           FETH/USD = $0.40 (mock value)
+///           FETH/USD = $4,000
 contract MockPriceFeed is IPriceFeed, Ownable {
     struct Feed {
         uint256 price;
@@ -26,7 +26,7 @@ contract MockPriceFeed is IPriceFeed, Ownable {
 
     constructor() Ownable(msg.sender) {
         _setPrice(BTC_USD, 100_000 * 1e8, 8);
-        _setPrice(FETH_USD, 40_000_000, 8);
+        _setPrice(FETH_USD, 4_000 * 1e8, 8);
     }
 
     function setPrice(bytes32 assetKey, uint256 price, uint8 decimals) external onlyOwner {

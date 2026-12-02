@@ -4,7 +4,12 @@ import { FaSpinner, FaSearch, FaSync } from "react-icons/fa";
 import { RiTimeLine, RiExchangeLine } from "react-icons/ri";
 import { btnPrimary, btnGhost, inputStyle } from "./shared";
 import { CONTRACT_ADDRESS } from "../../qore/config";
-import { erc20Allowance, loadTokens, publicClient, readUmbra } from "../../qore/clients";
+import {
+  erc20Allowance,
+  loadTokens,
+  publicClient,
+  readUmbra,
+} from "../../qore/clients";
 import { ERC20_ABI } from "../../qore/abi";
 import { fetchAllOrders, getFbtcOrder } from "../../qore/chainLogs";
 import { explainError } from "../../qore/errors";
@@ -45,10 +50,16 @@ export default function FillOrderPanel() {
   const now = Math.floor(Date.now() / 1000);
 
   // Open orders are read straight from the contract's events — no indexer needed.
-  const { data, loading: loadingOrders, refetch } = usePoll(() => fetchAllOrders(), [], 60_000);
+  const {
+    data,
+    loading: loadingOrders,
+    refetch,
+  } = usePoll(() => fetchAllOrders(), [], 60_000);
 
   const orders: OpenOrder[] = (data?.fbtc ?? [])
-    .filter((o) => !o.isFilled && !o.isRefunded && !o.isWithdrawn && o.expiry > now)
+    .filter(
+      (o) => !o.isFilled && !o.isRefunded && !o.isWithdrawn && o.expiry > now,
+    )
     .map((o) => ({
       orderId: o.orderId,
       fbtcSeller: o.fbtcSeller,
@@ -74,12 +85,14 @@ export default function FillOrderPanel() {
   // ── Manual order lookup by order id (= the note's nullifier hash) ──────────
   const lookupOrder = async () => {
     const id = manualOrderId.trim();
-    if (!/^0x[0-9a-fA-F]{64}$/.test(id)) return toast.error("Order id must be a 32-byte hex value.");
+    if (!/^0x[0-9a-fA-F]{64}$/.test(id))
+      return toast.error("Order id must be a 32-byte hex value.");
     try {
       const o = await getFbtcOrder(id as `0x${string}`);
       if (o.fbtcAmount === 0n) return toast.error("Order not found.");
       const block = await publicClient.getBlock();
-      if (Number(block.timestamp) >= o.expiry) return toast.error("Order has expired.");
+      if (Number(block.timestamp) >= o.expiry)
+        return toast.error("Order has expired.");
       if (o.isFilled) return toast.error("Order already filled.");
       setSelectedOrder(toOpen(o));
       setFillStep("approve");
@@ -95,18 +108,28 @@ export default function FillOrderPanel() {
       const t = await loadTokens();
       const quoted = BigInt(selectedOrder.quotedfethAmount);
       // the contract charges the *live* rate at fill time: approve max(quote, live) + 2%
-      const live = ((await readUmbra<bigint>("getBtcFETHRate")) * BigInt(selectedOrder.fbtcAmount)) / 100_000_000n;
+      const live =
+        ((await readUmbra<bigint>("getBtcFETHRate")) *
+          BigInt(selectedOrder.fbtcAmount)) /
+        100_000_000n;
       const base = live > quoted ? live : quoted;
-      const required = base + base / 50n;
+      const required = base + base / 50n; // +2%
 
-      if ((await erc20Allowance(t.feth.address, address, CONTRACT_ADDRESS)) >= required) {
+      if (
+        (await erc20Allowance(t.feth.address, address, CONTRACT_ADDRESS)) >=
+        required
+      ) {
         toast.info("Allowance already sufficient.");
         setFillStep("fill");
         return;
       }
       await sendTx({
-        walletClient: account, address: t.feth.address, abi: ERC20_ABI as any,
-        functionName: "approve", args: [CONTRACT_ADDRESS, required], skipPreflight: true,
+        walletClient: account,
+        address: t.feth.address,
+        abi: ERC20_ABI as any,
+        functionName: "approve",
+        args: [CONTRACT_ADDRESS, required],
+        skipPreflight: true,
       });
       toast.success("FETH approved!");
       setFillStep("fill");
