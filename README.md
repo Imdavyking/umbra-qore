@@ -213,4 +213,4 @@ make frontend-preview
 
 ## License
 
-MIT (see `contract/LICENSE`).
+MIT (see `LICENSE`).
