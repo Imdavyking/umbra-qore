@@ -14,7 +14,7 @@ const MESSAGE = (a: string) =>
 
 export interface Note { nullifier: string; secret: string; commitment: string }
 
-async function sealKeys(wallet: WalletClient, address: Address) {
+export async function sealKeys(wallet: WalletClient, address: Address) {
   const sig = await wallet.signMessage({ account: address, message: MESSAGE(address) });
   const seed = shake256(new Uint8Array([...new TextEncoder().encode("umbra:seal:v1|"), ...hexToBytes(sig)]), 32);
   return sealKeysFromSeed(seed);

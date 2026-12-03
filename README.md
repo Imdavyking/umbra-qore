@@ -3,8 +3,6 @@ Private, fixed-denomination fBTC pool on QoreChain with zero-knowledge membershi
 
 > ⚠️ **Unaudited. Testnet / hackathon use only.** Do not use real funds or mainnet keys.
 
-Umbra is a Solidity port of [Imdavyking/umbra_swap](https://github.com/Imdavyking/umbra_swap) (Cairo / Starknet), extended with a QoreChain post-quantum layer.
-
 ## How it works
 
 | Flow            | What happens                                                                                                                                                                                                 |
